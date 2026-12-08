@@ -1,0 +1,59 @@
+# Journal de bord
+
+> Une entrée par séance de travail, la plus récente en bas.
+> 
+> Avant : je note ce que je vise. Après : fait, bloqué, résolu
+
+### Avancement
+
+| Étape | Période | Statut |
+|---|---|---|
+| Étape 0 : Environnement | 8-27 déc. |  ✅|
+| Étape 0 bis : Dépôt et squelette | 8-27 déc. |  ✅|
+| Brique 1 : Le jeu en Java | 8-27 déc. |  |
+| Brique 2 : Capture C et serveur | 28 déc. - 24 janv. |  |
+| Brique 3 : Analyse Python | 25 janv. - 14 févr. |  |
+| **Dossiers d'Alternance** | **15 févr.** |  |
+| Brique 4 : Coach | 15 févr. - 14 mars |  |
+| Brique 5 : Démos CS2 | 15-31 mars |  |
+| Option : Banc de latence | avril |  |
+
+
+### Mon matériel et mes réglages
+
+| Élément | Valeur |
+|---|---|
+| Souris | WLMouse Beast X 8K |
+| DPI réel | 800 |
+| Polling rate | 1 000 Hz pour le projet (8 000 Hz d'origine) |
+| Sensibilité CS2 | 1,11 (eDPI 888) |
+| Sensibilité Valorant | ≈ 0,349 (équivalent calculé : 1,11 / 3,18) |
+| cm/360 | 46,81 |
+| Écran | 280 Hz |
+| Précision du pointeur Windows | désactivée (pas d'accélération) |
+
+
+### Décisions prises
+
+| Date | Décision | Pourquoi |
+|---|---|---|
+| 2026-12-08 | Polling rate bridé à 1 000 Hz pour le projet | Fréquence standard des souris gaming et référence des mesures de la brique 2 ; 8 000 Hz multiplierait par 8 le volume de données |
+| | | |
+
+---
+
+## Traces
+
+> ### 2026/12/08 - 18:05-XX:YY
+> 
+> - **Tâche** : Installer l'environnement, setup IntelliJ et les dépendances C
+> 
+> - **Objectif du jour** : Finir tout le squelette ainsi que l'installation de l'environnement
+> 
+> J'ai installé les dépendances nécessaires affichées dans la section "Stack" du rapport.
+> J'ai également commencé à toucher 
+
+
+
+
+
