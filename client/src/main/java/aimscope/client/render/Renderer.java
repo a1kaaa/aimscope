@@ -1,1 +1,1 @@
-package aimscope.client.core;
+package aimscope.client.render;
