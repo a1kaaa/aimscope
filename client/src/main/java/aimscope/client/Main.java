@@ -1,7 +1,21 @@
 package aimscope.client;
 
+import aimscope.client.render.Window;
+
+import static org.lwjgl.opengl.GL11.*;
+
 public class Main {
     public static void main(String[] args) {
-        System.out.println("AimScope");
+        Window window = new Window();
+        window.init();
+        try {
+            glClearColor(0.1f, 0.1f, 0.15f, 1f);
+            while (!window.shouldClose()) {
+                glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+                window.swapAndPoll();
+            }
+        } finally {
+            window.destroy();
+        }
     }
 }
