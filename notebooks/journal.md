@@ -44,7 +44,7 @@
 
 ## Traces
 
-> ### 2026/12/08 - 18:05-XX:YY
+> ### 2026/12/08 - 18:05-22:00
 > 
 > - **Tâche** : Installer l'environnement, setup IntelliJ et les dépendances C
 > 
@@ -53,7 +53,12 @@
 > J'ai installé les dépendances nécessaires affichées dans la section "Stack" du rapport.
 > J'ai également commencé à toucher 
 
-
-
+>### 2026/12/10 - 20h05-XX:YY 
+>- Tâche : commencer le jeu
+>- Objectif : ouvrir une fenêtre OpenGL
+>
+> J'ai pris les dépendances nécessaires sur le site de LWJGL. 
+> 
+> Ensuite, je cherche à afficher une fenêtre OpenGL avec un fond coloré.
 
 
