@@ -17,48 +17,147 @@ public class Mesh implements AutoCloseable {
     private final int indexCount;
 
     public Mesh(float[] vertices, int[] indices) {
-        throw new UnsupportedOperationException("à écrire");
+        vao =  glGenVertexArrays();
+        glBindVertexArray(vao);
+
+        vbo = glGenBuffers();
+        glBindBuffer(GL_ARRAY_BUFFER, vbo);
+        glBufferData(GL_ARRAY_BUFFER, vertices, GL_STATIC_DRAW);
+
+        glVertexAttribPointer(0, 3, GL_FLOAT, false, STRIDE, 0);
+        glEnableVertexAttribArray(0);
+        glVertexAttribPointer(1, 3, GL_FLOAT, false, STRIDE, NORMAL_OFFSET);
+        glEnableVertexAttribArray(1);
+
+        ebo = glGenBuffers();
+        glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, ebo);
+        glBufferData(GL_ELEMENT_ARRAY_BUFFER, indices, GL_STATIC_DRAW);
+
+        indexCount = indices.length;
+        glBindVertexArray(0);
     }
 
     public void draw() {
-        throw new UnsupportedOperationException("à écrire");
+        glBindVertexArray(vao);
+        glDrawElements(GL_TRIANGLES, indexCount, GL_UNSIGNED_INT, 0);
     }
 
     @Override
     public void close() {
-        throw new UnsupportedOperationException("à écrire");
+        glDeleteBuffers(vbo);
+        glDeleteBuffers(ebo);
+        glDeleteVertexArrays(vao);
     }
 
     // ------------------------------------------------------------------
     // Fabriques de maillages
     // ------------------------------------------------------------------
-
-    // La pièce : un cube centré sur l'origine, vu de l'intérieur
     public static Mesh room(float halfSize) {
-        // 24 sommets (4 par face), pas 8 : chaque face a sa propre normale
-        // 36 indices (6 faces x 2 triangles x 3).
-        // Les normales pointent VERS L'INTÉRIEUR :
-        //     sol      y = -halfSize -> normale ( 0,  1,  0)
-        //     plafond  y = +halfSize -> normale ( 0, -1,  0)
-        //     mur      x = -halfSize -> normale ( 1,  0,  0)
-        //     mur      x = +halfSize -> normale (-1,  0,  0)
-        //     mur      z = -halfSize -> normale ( 0,  0,  1)  (le mur en face)
-        //     mur      z = +halfSize -> normale ( 0,  0, -1)  (le mur derrière)
         // Pour chaque face : ses 4 coins, puis 2 triangles (0, 1, 2) et (0, 2, 3),
-        throw new UnsupportedOperationException("à écrire");
+        float h = halfSize;
+
+        // On prendra ici : Position --- Normale
+        float[] vertices = {
+                // Sol (y = -h)
+                -h, -h, -h,    0,  1,  0,
+                -h, -h,  h,    0,  1,  0,
+                h, -h,  h,    0,  1,  0,
+                h, -h, -h,    0,  1,  0,
+
+                // Plafond (y = +h)
+                -h,  h, -h,    0, -1,  0,
+                h,  h, -h,    0, -1,  0,
+                h,  h,  h,    0, -1,  0,
+                -h,  h,  h,    0, -1,  0,
+
+                // Mur de gauche (x = -h)
+                -h, -h, -h,    1,  0,  0,
+                -h,  h, -h,    1,  0,  0,
+                -h,  h,  h,    1,  0,  0,
+                -h, -h,  h,    1,  0,  0,
+
+                // Mur de droite (x = +h)
+                h, -h, -h,   -1,  0,  0,
+                h, -h,  h,   -1,  0,  0,
+                h,  h,  h,   -1,  0,  0,
+                h,  h, -h,   -1,  0,  0,
+
+                // Mur en face (z = -h)
+                -h, -h, -h,    0,  0,  1,
+                h, -h, -h,    0,  0,  1,
+                h,  h, -h,    0,  0,  1,
+                -h,  h, -h,    0,  0,  1,
+
+                // Mur derrière (z = +h)
+                -h, -h,  h,    0,  0, -1,
+                -h,  h,  h,    0,  0, -1,
+                h,  h,  h,    0,  0, -1,
+                h, -h,  h,    0,  0, -1,
+        };
+
+        int[] indices = new int[6 * 6];
+
+        for (int face = 0; face < 6; face++) {
+            int v = face * 4;
+            int i = face * 6;
+
+            indices[i] = v + 0;
+            indices[i + 1] = v + 1;
+            indices[i + 2] = v + 2;
+            indices[i + 3] = v + 0;
+            indices[i + 4] = v + 2;
+            indices[i + 5] = v + 3;
+        }
+
+        return new Mesh(vertices, indices);
     }
 
     public static Mesh sphere(int slices, int rings) {
-        // (rings + 1) x (slices + 1) sommets.
-        // Anneau i (0..rings)   : theta = PI * i / rings
-        // Tranche j (0..slices) : phi   = 2 * PI * j / slices
-        // Normale = (sin(theta) * cos(phi), cos(theta), sin(theta) * sin(phi)).
-        // Rayon 1 : la position est égale à la normale.
-        // Indice du sommet (i, j) = i * (slices + 1) + j.
-        // Pour chaque case (i, j) avec i < rings et j < slices, 2 triangles :
-        //     a = (i, j), b = (i + 1, j), c = (i + 1, j + 1), d = (i, j + 1)
-        //     triangles (a, b, c) et (a, c, d)
-        // Soit rings x slices x 6 indices.
-        throw new UnsupportedOperationException("à écrire");
+        int vertexCount = (slices + 1) * (rings + 1);
+        float[] vertices = new float[vertexCount * FLOATS_PER_VERTEX];
+        int[] indices = new int[rings * slices * 6];
+
+        int k = 0;
+        for (int i = 0; i <= rings; i++) {
+            double theta = Math.PI * i / rings;
+
+            for (int j = 0; j <= slices; j++) {
+                double phi = 2 * Math.PI * j / slices;
+
+                float x = (float) (Math.sin(theta) * Math.cos(phi));
+                float y = (float) (Math.cos(theta));
+                float z =  (float) (Math.sin(theta) * Math.sin(phi));
+
+                // Position
+                vertices[k++] = x;
+                vertices[k++] = y;
+                vertices[k++] = z;
+
+                // Normale (sphère centrée donc même chose que la position)
+                vertices[k++] = x;
+                vertices[k++] = y;
+                vertices[k++] = z;
+            }
+        }
+
+        int n = 0;
+        for (int i = 0; i < rings; i++) {
+            for (int j = 0; j < slices; j++) {
+                int a = i * (slices + 1) + j;
+                int b = a + (slices + 1);
+                int c = b + 1;
+                int d = a + 1;
+
+                indices[n++] = a;
+                indices[n++] = c;
+                indices[n++] = b;
+
+                indices[n++] = a;
+                indices[n++] = d;
+                indices[n++] = c;
+            }
+        }
+
+        return new Mesh(vertices, indices);
     }
 }
