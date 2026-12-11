@@ -9,6 +9,8 @@ import org.lwjgl.opengl.GL;
 import org.lwjgl.opengl.GLUtil;
 import org.lwjgl.system.Callback;
 
+import java.util.function.BiConsumer;
+
 public class Window {
     private long handle;
     private Callback debugProc;
@@ -53,5 +55,16 @@ public class Window {
         glfwDestroyWindow(handle);
         glfwTerminate();
         glfwSetErrorCallback(null).free();
+    }
+
+    public int [] framebufferSize() {
+        int[] w = new int[1];
+        int[] h = new int[1];
+        glfwGetFramebufferSize(handle, w, h);
+        return new int[]{w[0], h[0]};
+    }
+
+    public void onResize(BiConsumer<Integer, Integer> listener) {
+        glfwSetFramebufferSizeCallback(handle, (win, width, height) -> listener.accept(width, height));
     }
 }

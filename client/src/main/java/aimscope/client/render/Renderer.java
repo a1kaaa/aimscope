@@ -24,19 +24,54 @@ public class Renderer implements AutoCloseable {
     private float aspect;
 
     public Renderer(int framebufferWidth, int framebufferHeight) {
-        throw new UnsupportedOperationException("à écrire");
+        shader = new  Shader("/shaders/basic.vert", "/shaders/basic.frag");
+        room = Mesh.room(ROOM_HALF_SIZE);
+        sphere = Mesh.sphere(32, 16);
+
+        glEnable(GL_DEPTH_TEST);
+        glClearColor(0.1f, 0.1f, 0.15f, 1f);
+        resize(framebufferWidth, framebufferHeight);
     }
 
     public void resize(int width, int height) {
-        throw new UnsupportedOperationException("à écrire");
+        if (width == 0 || height == 0) {
+            return;
+        }
+
+        glViewport(0, 0, width, height);
+        aspect = (float) width / height;
+        projection.setPerspective((float) Math.toRadians(FOV_Y_DEG), aspect, NEAR, FAR);
     }
 
     public void render() {
-        throw new UnsupportedOperationException("à écrire");
+        glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+
+        // Cam provisoire
+        view.setLookAt(0, 0, 0, 0, 0, -1, 0, 1, 0);
+
+        shader.use();
+        shader.setMat4("uProj", projection);
+        shader.setMat4("uView", view);
+        shader.setVec3("uLightDir", 0.3f, 1f, 0.5f);
+
+        // Pièce
+        model.identity();
+        shader.setMat4("uModel", model);
+        shader.setVec3("uColor", 0.55f, 0.55f, 0.6f);
+        room.draw();
+
+        // Target
+        model.translation(0, 0, -TARGET_DISTANCE).scale(TARGET_RADIUS);
+        shader.setMat4("uModel", model);
+        shader.setVec3("uColor", 1f, 0.1f, 0.1f);
+        sphere.draw();
+
     }
 
     @Override
     public void close() {
-        throw new UnsupportedOperationException("à écrire");
+        sphere.close();
+        room.close();
+        shader.close();
     }
 }

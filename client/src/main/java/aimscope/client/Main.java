@@ -1,6 +1,7 @@
 package aimscope.client;
 
 import aimscope.client.render.Window;
+import aimscope.client.render.Renderer;
 
 import static org.lwjgl.opengl.GL11.*;
 
@@ -9,10 +10,13 @@ public class Main {
         Window window = new Window();
         window.init();
         try {
-            glClearColor(0.1f, 0.1f, 0.15f, 1f);
-            while (!window.shouldClose()) {
-                glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-                window.swapAndPoll();
+            int[] size = window.framebufferSize();
+            try (Renderer renderer = new Renderer(size[0], size[1])) {
+                window.onResize(renderer::resize);
+                while (!window.shouldClose()) {
+                    renderer.render();
+                    window.swapAndPoll();
+                }
             }
         } finally {
             window.destroy();
