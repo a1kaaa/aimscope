@@ -63,4 +63,8 @@
 > 
 > J'ai rédigé les squelettes du render.
 
-
+>### 2026/12/11 - 18:55-23:45
+> - Tâche : commencer le jeu
+> - Objectif : avoir une pièce de 4 murs.
+> 
+> J'ai eu une pièce avec : murs, sol, plafond, sphère
