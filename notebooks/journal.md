@@ -69,6 +69,8 @@
 > 
 > J'ai eu une pièce avec : murs, sol, plafond, sphère
 
-> >### 2026/12/15 - 18:00-XX:YY
+> >### 2026/12/16 - 16:35-18:30 & 21:00-XX:YY
 > - Tâche : géométrie en angles : implémentation du yaw (avec des **double**, calcul en degré). Peut-être aussi avoir une caméra ?
 > - Objectif : avoir au moins un système d'angle propre
+>
+> Première session : j'ai réussi à faire tous les calculs angulaires (commité à ~21h)
