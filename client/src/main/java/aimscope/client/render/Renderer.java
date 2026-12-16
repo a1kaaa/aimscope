@@ -1,1 +1,77 @@
 package aimscope.client.render;
+
+import static org.lwjgl.opengl.GL11.*;
+
+import org.joml.Matrix4f;
+
+public class Renderer implements AutoCloseable {
+
+    private static final float ROOM_HALF_SIZE = 20f; // pièce de 40 m de côté
+    private static final float TARGET_DISTANCE = 10f; // sphère à 10 m devant la caméra
+    private static final float TARGET_RADIUS = 0.5f;
+    private static final float FOV_Y_DEG = 73.74f; // 106,26° horizontaux de CS2 en 16:9
+    private static final float NEAR = 0.1f;
+    private static final float FAR = 1000f;
+
+    private final Shader shader;
+    private final Mesh room;
+    private final Mesh sphere;
+
+    private final Matrix4f projection = new Matrix4f();
+    private final Matrix4f view = new Matrix4f();
+    private final Matrix4f model = new Matrix4f();
+
+    private float aspect;
+
+    public Renderer(int framebufferWidth, int framebufferHeight) {
+        shader = new  Shader("/shaders/basic.vert", "/shaders/basic.frag");
+        room = Mesh.room(ROOM_HALF_SIZE);
+        sphere = Mesh.sphere(32, 16);
+
+        glEnable(GL_DEPTH_TEST);
+        glClearColor(0.1f, 0.1f, 0.15f, 1f);
+        resize(framebufferWidth, framebufferHeight);
+    }
+
+    public void resize(int width, int height) {
+        if (width == 0 || height == 0) {
+            return;
+        }
+
+        glViewport(0, 0, width, height);
+        aspect = (float) width / height;
+        projection.setPerspective((float) Math.toRadians(FOV_Y_DEG), aspect, NEAR, FAR);
+    }
+
+    public void render() {
+        glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+
+        // Cam provisoire
+        view.setLookAt(0, 0, 0, 0, 0, -1, 0, 1, 0);
+
+        shader.use();
+        shader.setMat4("uProj", projection);
+        shader.setMat4("uView", view);
+        shader.setVec3("uLightDir", 0.3f, 1f, 0.5f);
+
+        // Pièce
+        model.identity();
+        shader.setMat4("uModel", model);
+        shader.setVec3("uColor", 0.55f, 0.55f, 0.6f);
+        room.draw();
+
+        // Target
+        model.translation(0, 0, -TARGET_DISTANCE).scale(TARGET_RADIUS);
+        shader.setMat4("uModel", model);
+        shader.setVec3("uColor", 1f, 0.1f, 0.1f);
+        sphere.draw();
+
+    }
+
+    @Override
+    public void close() {
+        sphere.close();
+        room.close();
+        shader.close();
+    }
+}

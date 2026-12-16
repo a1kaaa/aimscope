@@ -53,12 +53,24 @@
 > J'ai installé les dépendances nécessaires affichées dans la section "Stack" du rapport.
 > J'ai également commencé à toucher 
 
->### 2026/12/10 - 20h05-XX:YY 
+>### 2026/12/10 - 20:05-22:15 
 >- Tâche : commencer le jeu
 >- Objectif : ouvrir une fenêtre OpenGL
 >
 > J'ai pris les dépendances nécessaires sur le site de LWJGL. 
 > 
-> Ensuite, je cherche à afficher une fenêtre OpenGL avec un fond coloré.
+> Ensuite, je cherche à afficher une fenêtre OpenGL avec un fond coloré. J'ai réussi à l'afficher
+> 
+> J'ai rédigé les squelettes du render.
 
+>### 2026/12/11 - 18:55-23:45
+> - Tâche : commencer le jeu
+> - Objectif : avoir une pièce de 4 murs.
+> 
+> J'ai eu une pièce avec : murs, sol, plafond, sphère
 
+> >### 2026/12/16 - 16:35-18:30 & 21:00-XX:YY
+> - Tâche : géométrie en angles : implémentation du yaw (avec des **double**, calcul en degré). Peut-être aussi avoir une caméra ?
+> - Objectif : avoir au moins un système d'angle propre
+>
+> Première session : j'ai réussi à faire tous les calculs angulaires (commité à ~21h)
