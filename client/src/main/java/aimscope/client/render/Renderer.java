@@ -2,14 +2,13 @@ package aimscope.client.render;
 
 import static org.lwjgl.opengl.GL11.*;
 
+import aimscope.client.core.Target;
 import aimscope.client.core.Vec3;
 import org.joml.Matrix4f;
 
 public class Renderer implements AutoCloseable {
 
     private static final float ROOM_HALF_SIZE = 30f; // pièce de 60 m de côté, plus grande que la distance des cibles
-    private static final float TARGET_DISTANCE = 20f; // sphère à 20 m devant la caméra
-    private static final float TARGET_RADIUS = 0.5f;
     private static final float FOV_Y_DEG = 73.74f; // 106,26° horizontaux de CS2 en 16:9
     private static final float NEAR = 0.1f;
     private static final float FAR = 1000f;
@@ -44,8 +43,8 @@ public class Renderer implements AutoCloseable {
         projection.setPerspective((float) Math.toRadians(FOV_Y_DEG), aspect, NEAR, FAR);
     }
 
-    // Dessine la scène vue depuis l'origine, dans la direction donnée
-    public void render(Vec3 direction) {
+    // Dessine la scène vue depuis l'origine, dans la direction donnée (target = null : pas de cible)
+    public void render(Vec3 direction, Target target) {
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
         // Caméra FPS : l'œil en (0, 0, 0) regarde vers "direction", le haut est +Y
@@ -65,10 +64,13 @@ public class Renderer implements AutoCloseable {
         room.draw();
 
         // Cible
-        model.translation(0, 0, -TARGET_DISTANCE).scale(TARGET_RADIUS);
-        shader.setMat4("uModel", model);
-        shader.setVec3("uColor", 1f, 0.1f, 0.1f);
-        sphere.draw();
+        if (target != null) {
+            Vec3 c = target.center();
+            model.translation((float) c.x(), (float) c.y(), (float) c.z()).scale((float) target.radius());
+            shader.setMat4("uModel", model);
+            shader.setVec3("uColor", 1f, 0.1f, 0.1f);
+            sphere.draw();
+        }
     }
 
     @Override

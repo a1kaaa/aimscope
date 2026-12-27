@@ -19,6 +19,7 @@ public class Window {
     private boolean firstEvent;
     private double lastX, lastY;
     private double accumDx, accumDy; // mouvement en counts depuis la dernière image
+    private int shots; // clics de tir depuis la dernière image
 
     public void init() {
         GLFWErrorCallback.createPrint(System.err).set(); // Trace d'erreur
@@ -32,7 +33,7 @@ public class Window {
         glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
         glfwWindowHint(GLFW_OPENGL_DEBUG_CONTEXT, GLFW_TRUE);
 
-        handle = glfwCreateWindow(1600, 900, "AimScope | Jouer", NULL, NULL);
+        handle = glfwCreateWindow(1600, 900, "AimScope", NULL, NULL);
         if (handle == NULL) {
             throw new IllegalStateException("Impossible d'initialiser la fenêtre");
         }
@@ -42,7 +43,7 @@ public class Window {
         debugProc = GLUtil.setupDebugMessageCallback();
         glfwSwapInterval(1);
 
-        installInputCallbacks(); // avant ImGui (1.5), qui s'enchaînera à ces callbacks
+        installInputCallbacks(); // avant ImGui, qui s'enchaîne à ces callbacks
     }
 
     private void installInputCallbacks() {
@@ -51,10 +52,14 @@ public class Window {
             glfwSetInputMode(handle, GLFW_RAW_MOUSE_MOTION, GLFW_TRUE);
         }
 
-        // Un clic gauche capture la souris
+        // Clic gauche : le premier capture la souris, les suivants tirent
         glfwSetMouseButtonCallback(handle, (win, button, action, mods) -> {
-            if (button == GLFW_MOUSE_BUTTON_LEFT && action == GLFW_PRESS && !captured) {
-                capture();
+            if (button == GLFW_MOUSE_BUTTON_LEFT && action == GLFW_PRESS) {
+                if (captured) {
+                    shots++;
+                } else {
+                    capture();
+                }
             }
         });
 
@@ -95,6 +100,7 @@ public class Window {
         captured = false;
         accumDx = 0;
         accumDy = 0;
+        shots = 0;
     }
 
     // Le mouvement en counts depuis le dernier appel, puis remise à zéro
@@ -105,12 +111,24 @@ public class Window {
         return delta;
     }
 
+    // Le nombre de tirs depuis le dernier appel, puis remise à zéro
+    public int consumeShots() {
+        int n = shots;
+        shots = 0;
+        return n;
+    }
+
     public boolean isCaptured() {
         return captured;
     }
 
-    public void setTitle(String title) {
-        glfwSetWindowTitle(handle, title);
+    public boolean isKeyDown(int key) {
+        return glfwGetKey(handle, key) == GLFW_PRESS;
+    }
+
+    // L'identifiant GLFW de la fenêtre, dont ImGui a besoin
+    public long handle() {
+        return handle;
     }
 
     public boolean shouldClose() {
