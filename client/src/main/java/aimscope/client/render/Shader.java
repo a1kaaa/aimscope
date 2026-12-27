@@ -93,6 +93,10 @@ public class Shader implements AutoCloseable {
         glUniform3f(location(name), x, y, z);
     }
 
+    public void setFloat(String name, float value) {
+        glUniform1f(location(name), value);
+    }
+
     @Override
     public void close() {
         glDeleteProgram(programId);

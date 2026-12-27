@@ -1,5 +1,6 @@
 package aimscope.client.ui;
 
+import aimscope.client.scenario.Scenario;
 import imgui.ImColor;
 import imgui.ImDrawList;
 import imgui.ImGui;
@@ -33,7 +34,7 @@ public class Hud implements AutoCloseable {
         gl3.init("#version 330");
     }
 
-    public void render(boolean playing, int hits, int misses, double yaw, double pitch, double cm360) {
+    public void render(boolean playing, Scenario scenario, double yaw, double pitch, double cm360) {
         ImGuiIO io = ImGui.getIO();
         if (playing) {
             io.addConfigFlags(ImGuiConfigFlags.NoMouse); // en jeu, la souris est à la caméra
@@ -45,8 +46,10 @@ public class Hud implements AutoCloseable {
         glfw.newFrame();
         ImGui.newFrame();
 
-        drawScore(hits, misses, yaw, pitch, cm360);
-        if (playing) {
+        drawScore(scenario, yaw, pitch, cm360);
+        if (scenario.isFinished()) {
+            drawResults(io, scenario);
+        } else if (playing) {
             drawCrosshair(io);
         } else {
             drawStartMessage(io);
@@ -56,11 +59,12 @@ public class Hud implements AutoCloseable {
         gl3.renderDrawData(ImGui.getDrawData());
     }
 
-    private void drawScore(int hits, int misses, double yaw, double pitch, double cm360) {
+    private void drawScore(Scenario scenario, double yaw, double pitch, double cm360) {
         ImGui.setNextWindowPos(10, 10);
         ImGui.begin("HUD", PANEL_FLAGS);
-        ImGui.text("Touchés : " + hits);
-        ImGui.text("Ratés   : " + misses);
+        ImGui.text(String.format(Locale.ROOT, "Temps   : %.1f s", scenario.timeLeft()));
+        ImGui.text("Touchés : " + scenario.hits());
+        ImGui.text("Ratés   : " + scenario.misses());
         ImGui.separator();
         ImGui.text(String.format(Locale.ROOT, "yaw %.2f°  pitch %.2f°", yaw, pitch));
         ImGui.text(String.format(Locale.ROOT, "%.2f cm/360", cm360));
@@ -79,6 +83,25 @@ public class Hud implements AutoCloseable {
         draw.addRectFilled(cx + in, cy - half, cx + out, cy + half, CROSSHAIR_COLOR); // droite
         draw.addRectFilled(cx - half, cy - out, cx + half, cy - in, CROSSHAIR_COLOR); // haut
         draw.addRectFilled(cx - half, cy + in, cx + half, cy + out, CROSSHAIR_COLOR); // bas
+    }
+
+    private void drawResults(ImGuiIO io, Scenario scenario) {
+        int hits = scenario.hits();
+        int shots = hits + scenario.misses();
+        double accuracy = shots == 0 ? 0 : 100.0 * hits / shots; // évite 0 / 0
+        double perMinute = hits * 60 / scenario.elapsed();
+
+        ImGui.setNextWindowPos(io.getDisplaySizeX() / 2, io.getDisplaySizeY() / 2, 0, 0.5f, 0.5f);
+        ImGui.begin("Résultats", PANEL_FLAGS);
+        ImGui.text("Partie terminée");
+        ImGui.separator();
+        ImGui.text("Touchés   : " + hits);
+        ImGui.text("Ratés     : " + scenario.misses());
+        ImGui.textUnformatted(String.format(Locale.ROOT, "Précision : %.1f %%", accuracy)); // text() avalerait le %
+        ImGui.text(String.format(Locale.ROOT, "Cadence   : %.1f cibles/min", perMinute));
+        ImGui.separator();
+        ImGui.text("R pour rejouer");
+        ImGui.end();
     }
 
     private void drawStartMessage(ImGuiIO io) {

@@ -4,11 +4,13 @@ import static org.lwjgl.opengl.GL11.*;
 
 import aimscope.client.core.Target;
 import aimscope.client.core.Vec3;
+import java.util.List;
 import org.joml.Matrix4f;
 
 public class Renderer implements AutoCloseable {
 
     private static final float ROOM_HALF_SIZE = 30f; // pièce de 60 m de côté, plus grande que la distance des cibles
+    private static final float GRID_SIZE = 5f; // côté d'un carreau de la grille, en mètres
     private static final float FOV_Y_DEG = 73.74f; // 106,26° horizontaux de CS2 en 16:9
     private static final float NEAR = 0.1f;
     private static final float FAR = 1000f;
@@ -44,7 +46,7 @@ public class Renderer implements AutoCloseable {
     }
 
     // Dessine la scène vue depuis l'origine, dans la direction donnée (target = null : pas de cible)
-    public void render(Vec3 direction, Target target) {
+    public void render(Vec3 direction, List<Target> targets) {
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
         // Caméra FPS : l'œil en (0, 0, 0) regarde vers "direction", le haut est +Y
@@ -60,15 +62,18 @@ public class Renderer implements AutoCloseable {
         // Pièce
         model.identity();
         shader.setMat4("uModel", model);
-        shader.setVec3("uColor", 0.55f, 0.55f, 0.6f);
+        shader.setVec3("uColor", 0.13f, 0.14f, 0.17f); // murs sombres
+        shader.setVec3("uGridColor", 0.30f, 0.32f, 0.38f); // lignes un peu moins sombres
+        shader.setFloat("uGridSize", GRID_SIZE);
         room.draw();
+        shader.setFloat("uGridSize", 0f); // pas de grille sur les cibles
 
         // Cible
-        if (target != null) {
+        for (Target target : targets) {
             Vec3 c = target.center();
             model.translation((float) c.x(), (float) c.y(), (float) c.z()).scale((float) target.radius());
             shader.setMat4("uModel", model);
-            shader.setVec3("uColor", 1f, 0.1f, 0.1f);
+            shader.setVec3("uColor", 0.9f, 0.9f, 0.1f);
             sphere.draw();
         }
     }
