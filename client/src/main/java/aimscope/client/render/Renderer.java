@@ -7,7 +7,7 @@ import org.joml.Matrix4f;
 
 public class Renderer implements AutoCloseable {
 
-    private static final float ROOM_HALF_SIZE = 20f; // pièce de 40 m de côté
+    private static final float ROOM_HALF_SIZE = 30f; // pièce de 60 m de côté, plus grande que la distance des cibles
     private static final float TARGET_DISTANCE = 20f; // sphère à 20 m devant la caméra
     private static final float TARGET_RADIUS = 0.5f;
     private static final float FOV_Y_DEG = 73.74f; // 106,26° horizontaux de CS2 en 16:9
