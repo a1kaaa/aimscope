@@ -85,4 +85,8 @@
 > 
 > Vérifié avec le test de la règle !
 > 
-> Implémentation du scénario 1wall2targets horizontal
+> Implémentation du scénario 1wall2targets horizontal : jouable !
+> 
+> "Améliorations" graphique
+> 
+> _J'ai bu énormément de café c'est terrible_
