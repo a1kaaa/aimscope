@@ -2,12 +2,13 @@ package aimscope.client.render;
 
 import static org.lwjgl.opengl.GL11.*;
 
+import aimscope.client.core.Vec3;
 import org.joml.Matrix4f;
 
 public class Renderer implements AutoCloseable {
 
     private static final float ROOM_HALF_SIZE = 20f; // pièce de 40 m de côté
-    private static final float TARGET_DISTANCE = 10f; // sphère à 10 m devant la caméra
+    private static final float TARGET_DISTANCE = 20f; // sphère à 20 m devant la caméra
     private static final float TARGET_RADIUS = 0.5f;
     private static final float FOV_Y_DEG = 73.74f; // 106,26° horizontaux de CS2 en 16:9
     private static final float NEAR = 0.1f;
@@ -24,7 +25,7 @@ public class Renderer implements AutoCloseable {
     private float aspect;
 
     public Renderer(int framebufferWidth, int framebufferHeight) {
-        shader = new  Shader("/shaders/basic.vert", "/shaders/basic.frag");
+        shader = new Shader("/shaders/basic.vert", "/shaders/basic.frag");
         room = Mesh.room(ROOM_HALF_SIZE);
         sphere = Mesh.sphere(32, 16);
 
@@ -43,11 +44,14 @@ public class Renderer implements AutoCloseable {
         projection.setPerspective((float) Math.toRadians(FOV_Y_DEG), aspect, NEAR, FAR);
     }
 
-    public void render() {
+    // Dessine la scène vue depuis l'origine, dans la direction donnée
+    public void render(Vec3 direction) {
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
-        // Cam provisoire
-        view.setLookAt(0, 0, 0, 0, 0, -1, 0, 1, 0);
+        // Caméra FPS : l'œil en (0, 0, 0) regarde vers "direction", le haut est +Y
+        view.setLookAt(0, 0, 0,
+                (float) direction.x(), (float) direction.y(), (float) direction.z(),
+                0, 1, 0);
 
         shader.use();
         shader.setMat4("uProj", projection);
@@ -60,12 +64,11 @@ public class Renderer implements AutoCloseable {
         shader.setVec3("uColor", 0.55f, 0.55f, 0.6f);
         room.draw();
 
-        // Target
+        // Cible
         model.translation(0, 0, -TARGET_DISTANCE).scale(TARGET_RADIUS);
         shader.setMat4("uModel", model);
         shader.setVec3("uColor", 1f, 0.1f, 0.1f);
         sphere.draw();
-
     }
 
     @Override
