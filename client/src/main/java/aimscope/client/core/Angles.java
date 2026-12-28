@@ -22,4 +22,15 @@ public final class Angles {
     public static double radiusForAngularSize(double sizeDeg, double distance) {
         return distance * Math.tan(Math.toRadians(sizeDeg) / 2);
     }
+
+    public static Vec3 directionAt(Vec3 forward, double dDeg, double thetaDeg) {
+        double d = Math.toRadians(dDeg);
+        double theta = Math.toRadians(thetaDeg);
+
+        Vec3 right = new Vec3(-forward.z(), 0, forward.x()).normalized();
+        Vec3 up = right.cross(forward);
+        Vec3 side = right.times(Math.cos(theta)).plus(up.times(Math.sin(theta)));
+
+        return forward.times(Math.cos(d)).plus(side.times(Math.sin(d)));
+    }
 }

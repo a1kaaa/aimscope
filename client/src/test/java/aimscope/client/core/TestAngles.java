@@ -50,4 +50,30 @@ class TestAngles {
         double w = Angles.angularSize(0.5, 10);
         assertEquals(0.5, Angles.radiusForAngularSize(w, 10), EPS);
     }
+
+    @Test
+    void directionAtVersLaDroite() {
+        Vec3 t = Angles.directionAt(new Vec3(0, 0, -1), 25, 0);
+        assertEquals(0.4226, t.x(), 1e-4);
+        assertEquals(0, t.y(), 1e-4);
+        assertEquals(-0.9063, t.z(), 1e-4);
+    }
+
+    @Test
+    void directionAtVersLeHaut() {
+        Vec3 t = Angles.directionAt(new Vec3(0, 0, -1), 25, 90);
+        assertEquals(0, t.x(), 1e-4);
+        assertEquals(0.4226, t.y(), 1e-4);
+        assertEquals(-0.9063, t.z(), 1e-4);
+    }
+
+    @Test
+    void directionAtGardeToujoursLaBonneDistance() {
+        Vec3 aim = Angles.directionFromAngles(30, 50); // tête levée
+        for (int theta = 0; theta < 360; theta += 15) {
+            Vec3 t = Angles.directionAt(aim, 25, theta);
+            assertEquals(1, t.length(), 1e-9);
+            assertEquals(25, Angles.angularDistance(aim, t), 1e-6);
+        }
+    }
 }
