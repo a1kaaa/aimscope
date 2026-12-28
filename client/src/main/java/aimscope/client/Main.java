@@ -10,6 +10,10 @@ import aimscope.client.render.Window;
 import aimscope.client.scenario.Scenario;
 import aimscope.client.scenario.WallScenario;
 import aimscope.client.ui.Hud;
+import static org.lwjgl.glfw.GLFW.GLFW_KEY_1;
+import static org.lwjgl.glfw.GLFW.GLFW_KEY_2;
+import aimscope.client.core.Vec3;
+import aimscope.client.scenario.FlickScenario;
 
 public class Main {
 
@@ -29,7 +33,9 @@ public class Main {
                 double degreesPerCount = Sensitivity.degreesPerCount(SENS, Game.CS2);
                 double cm360 = Sensitivity.cmPer360(SENS, DPI, Game.CS2);
 
-                Scenario scenario = newScenario();
+                boolean flick = true; // false = 1wall2targets
+                Scenario scenario = newScenario(flick, camera.direction());
+
                 long last = System.nanoTime();
 
                 while (!window.shouldClose()) {
@@ -51,9 +57,14 @@ public class Main {
                         scenario.shoot(camera.direction());
                     }
 
-                    // R fait réapparaître la cible (provisoire, en attendant le flick de la 1.6)
-                    if (window.isKeyDown(GLFW_KEY_R)) {
-                        scenario = newScenario();
+                    // 1 = mur, 2 = flick, R = rejouer
+                    boolean wallKey = window.isKeyDown(GLFW_KEY_1);
+                    boolean flickKey = window.isKeyDown(GLFW_KEY_2);
+                    if (wallKey || flickKey) {
+                        flick = flickKey;
+                    }
+                    if (wallKey || flickKey || window.isKeyDown(GLFW_KEY_R)) {
+                        scenario = newScenario(flick, camera.direction());
                     }
 
                     // 3 - La scène 3D, puis l'interface par-dessus
@@ -68,8 +79,8 @@ public class Main {
         }
     }
 
-    // Une nouvelle graine à chaque partie, pour ne pas apprendre les positions par cœur
-    private static Scenario newScenario() {
-        return new WallScenario((int) System.nanoTime());
+    private static Scenario newScenario(boolean flick, Vec3 aim) {
+        int seed = (int) System.nanoTime();
+        return flick ? new FlickScenario(seed, aim) : new WallScenario(seed);
     }
 }
