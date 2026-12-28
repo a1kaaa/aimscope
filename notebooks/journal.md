@@ -85,8 +85,16 @@
 > 
 > Vérifié avec le test de la règle !
 > 
-> Implémentation du scénario 1wall2targets horizontal : jouable !
+> - Implémentation du scénario 1wall2targets horizontal : jouable !
 > 
-> "Améliorations" graphique
+> - "Améliorations" graphique
+> 
+> - Création de la branche flick pour 
 > 
 > _J'ai bu énormément de café c'est terrible_
+
+> ### 2026/12/28 - 21:00-00:30
+> - Tâche : Le scénario flick
+> - Objectif : avoir un flick jouable, avec un plan de cibles équilibré
+>
+> J'ai un flick jouable, un plan de cibles équilibré, un Vec3 qui est complet.
