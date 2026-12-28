@@ -98,3 +98,4 @@
 > - Objectif : avoir un flick jouable, avec un plan de cibles équilibré
 >
 > J'ai un flick jouable, un plan de cibles équilibré, un Vec3 qui est complet.
+> Je commence le tracking et je continue sur papier jusqu'à 00h30-1h ? 
