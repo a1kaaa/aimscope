@@ -63,8 +63,9 @@ public class Hud implements AutoCloseable {
         ImGui.setNextWindowPos(10, 10);
         ImGui.begin("HUD", PANEL_FLAGS);
         ImGui.text(String.format(Locale.ROOT, "Temps   : %.1f s", scenario.timeLeft()));
-        ImGui.text("Touchés : " + scenario.hits());
-        ImGui.text("Ratés   : " + scenario.misses());
+        for (String line : scenario.score()) {
+            ImGui.textUnformatted(line); // text() avalerait le %
+        }
         ImGui.separator();
         ImGui.text(String.format(Locale.ROOT, "yaw %.2f°  pitch %.2f°", yaw, pitch));
         ImGui.text(String.format(Locale.ROOT, "%.2f cm/360", cm360));
@@ -86,19 +87,13 @@ public class Hud implements AutoCloseable {
     }
 
     private void drawResults(ImGuiIO io, Scenario scenario) {
-        int hits = scenario.hits();
-        int shots = hits + scenario.misses();
-        double accuracy = shots == 0 ? 0 : 100.0 * hits / shots; // évite 0 / 0
-        double perMinute = hits * 60 / scenario.elapsed();
-
         ImGui.setNextWindowPos(io.getDisplaySizeX() / 2, io.getDisplaySizeY() / 2, 0, 0.5f, 0.5f);
         ImGui.begin("Résultats", PANEL_FLAGS);
         ImGui.text("Partie terminée");
         ImGui.separator();
-        ImGui.text("Touchés   : " + hits);
-        ImGui.text("Ratés     : " + scenario.misses());
-        ImGui.textUnformatted(String.format(Locale.ROOT, "Précision : %.1f %%", accuracy)); // text() avalerait le %
-        ImGui.text(String.format(Locale.ROOT, "Cadence   : %.1f cibles/min", perMinute));
+        for (String line : scenario.results()) {
+            ImGui.textUnformatted(line);
+        }
         ImGui.separator();
         ImGui.text("R pour rejouer");
         ImGui.end();

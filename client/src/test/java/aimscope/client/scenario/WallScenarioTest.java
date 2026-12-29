@@ -49,9 +49,9 @@ class WallScenarioTest {
     @Test
     void laPartieSArreteASoixanteSecondes() {
         WallScenario s = new WallScenario(1);
-        s.update(59);
+        s.update(59, new Vec3(0, 0, 1));
         assertEquals(1, s.timeLeft(), 1e-9);
-        s.update(5);
+        s.update(5, new Vec3(0, 0, 1));
         assertTrue(s.isFinished());
         s.shoot(new Vec3(0, 0, 1)); // après la fin, plus rien ne compte
         assertEquals(0, s.misses());

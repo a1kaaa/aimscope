@@ -12,8 +12,10 @@ import aimscope.client.scenario.WallScenario;
 import aimscope.client.ui.Hud;
 import static org.lwjgl.glfw.GLFW.GLFW_KEY_1;
 import static org.lwjgl.glfw.GLFW.GLFW_KEY_2;
+import static org.lwjgl.glfw.GLFW.GLFW_KEY_3;
 import aimscope.client.core.Vec3;
 import aimscope.client.scenario.FlickScenario;
+import aimscope.client.scenario.TrackingScenario;
 
 public class Main {
 
@@ -33,8 +35,8 @@ public class Main {
                 double degreesPerCount = Sensitivity.degreesPerCount(SENS, Game.CS2);
                 double cm360 = Sensitivity.cmPer360(SENS, DPI, Game.CS2);
 
-                boolean flick = true; // false = 1wall2targets
-                Scenario scenario = newScenario(flick, camera.direction());
+                int mode = 3; // 1 = mur, 2 = flick, 3 = tracking
+                Scenario scenario = newScenario(mode, camera.direction());
 
                 long last = System.nanoTime();
 
@@ -49,7 +51,7 @@ public class Main {
 
                     // Le chrono du scénario (Échap libère la souris, donc met en pause)
                     if (window.isCaptured()) {
-                        scenario.update(dt);
+                        scenario.update(dt, camera.direction());
                     }
 
                     // 2 - Les tirs (sans cible à l'écran, un clic ne compte pas)
@@ -57,14 +59,16 @@ public class Main {
                         scenario.shoot(camera.direction());
                     }
 
-                    // 1 = mur, 2 = flick, R = rejouer
-                    boolean wallKey = window.isKeyDown(GLFW_KEY_1);
-                    boolean flickKey = window.isKeyDown(GLFW_KEY_2);
-                    if (wallKey || flickKey) {
-                        flick = flickKey;
+                    // 1 = mur, 2 = flick, 3 = tracking, R = rejouer
+                    int key = 0;
+                    if (window.isKeyDown(GLFW_KEY_1)) key = 1;
+                    if (window.isKeyDown(GLFW_KEY_2)) key = 2;
+                    if (window.isKeyDown(GLFW_KEY_3)) key = 3;
+                    if (key != 0) {
+                        mode = key;
                     }
-                    if (wallKey || flickKey || window.isKeyDown(GLFW_KEY_R)) {
-                        scenario = newScenario(flick, camera.direction());
+                    if (key != 0 || window.isKeyDown(GLFW_KEY_R)) {
+                        scenario = newScenario(mode, camera.direction());
                     }
 
                     // 3 - La scène 3D, puis l'interface par-dessus
@@ -79,8 +83,12 @@ public class Main {
         }
     }
 
-    private static Scenario newScenario(boolean flick, Vec3 aim) {
+    private static Scenario newScenario(int mode, Vec3 aim) {
         int seed = (int) System.nanoTime();
-        return flick ? new FlickScenario(seed, aim) : new WallScenario(seed);
+        return switch (mode) {
+            case 1 -> new WallScenario(seed);
+            case 2 -> new FlickScenario(seed, aim);
+            default -> new TrackingScenario(seed);
+        };
     }
 }

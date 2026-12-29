@@ -33,7 +33,7 @@ public class FlickScenario implements Scenario {
     }
 
     @Override
-    public void update(double dt) {
+    public void update(double dt, Vec3 aim) {
         elapsed = Math.min(DURATION, elapsed + dt);
     }
 

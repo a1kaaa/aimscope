@@ -66,7 +66,7 @@ class FlickScenarioTest {
     @Test
     void laPartieSArreteASoixanteSecondes() {
         FlickScenario s = new FlickScenario(42, DEVANT);
-        s.update(65);
+        s.update(65, DEVANT);
         assertTrue(s.isFinished());
         s.shoot(s.targets().get(0).center().normalized()); // après la fin, plus rien ne compte
         assertEquals(0, s.hits());
