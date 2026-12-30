@@ -10,7 +10,7 @@
 |---|---|---|
 | Étape 0 : Environnement | 8-27 déc. |  ✅|
 | Étape 0 bis : Dépôt et squelette | 8-27 déc. |  ✅|
-| Brique 1 : Le jeu en Java | 8-27 déc. |  |
+| Brique 1 : Le jeu en Java | 8-27 déc. |  ✅|
 | Brique 2 : Capture C et serveur | 28 déc. - 24 janv. |  |
 | Brique 3 : Analyse Python | 25 janv. - 14 févr. |  |
 | **Dossiers d'Alternance** | **15 févr.** |  |
@@ -38,7 +38,8 @@
 | Date | Décision | Pourquoi |
 |---|---|---|
 | 2026-12-08 | Polling rate bridé à 1 000 Hz pour le projet | Fréquence standard des souris gaming et référence des mesures de la brique 2 ; 8 000 Hz multiplierait par 8 le volume de données |
-| | | |
+| 2026-12-28| Limitation du flcik à 30°, une seule taille de cible pour ce scénario | Instaurer une régularité, et en vrai pas intéressant de mesurer des flicks trop grands non plus je pense (à modifier plus tard, au pire)|
+| 2026-12-30| Passer en 240fps / 240hz | Éviter les problèmes de VSync potentiels|
 
 ---
 
