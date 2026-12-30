@@ -3,14 +3,14 @@ package aimscope.client;
 import static org.lwjgl.glfw.GLFW.GLFW_KEY_R;
 
 import aimscope.client.core.Camera;
-import aimscope.client.core.Game;
-import aimscope.client.core.Sensitivity;
 import aimscope.client.core.FrameStats;
 import aimscope.client.render.Renderer;
 import aimscope.client.render.Window;
 import aimscope.client.scenario.Scenario;
+import aimscope.client.scenario.ScenarioType;
 import aimscope.client.scenario.WallScenario;
 import aimscope.client.ui.Hud;
+import aimscope.client.ui.SettingsWindow;
 import static org.lwjgl.glfw.GLFW.GLFW_KEY_1;
 import static org.lwjgl.glfw.GLFW.GLFW_KEY_2;
 import static org.lwjgl.glfw.GLFW.GLFW_KEY_3;
@@ -20,24 +20,20 @@ import aimscope.client.scenario.TrackingScenario;
 
 public class Main {
 
-    private static final double SENS = 1.11; // sensibilité CS2
-    private static final int DPI = 800;
-
     public static void main(String[] args) {
+        Settings settings = Settings.load(Settings.FILE);
         Window window = new Window();
         window.init();
         try {
             int[] size = window.framebufferSize();
-            try (Renderer renderer = new Renderer(size[0], size[1]);
+            try (Renderer renderer = new Renderer(size[0], size[1], settings.fov());
                  Hud hud = new Hud(window.handle())) {
                 window.onResize(renderer::resize);
+                window.ignoreClicksWhen(hud::wantsMouse);
+                SettingsWindow menu = new SettingsWindow(settings);
 
                 Camera camera = new Camera();
-                double degreesPerCount = Sensitivity.degreesPerCount(SENS, Game.CS2);
-                double cm360 = Sensitivity.cmPer360(SENS, DPI, Game.CS2);
-
-                int mode = 3; // 1 = mur, 2 = flick, 3 = tracking
-                Scenario scenario = newScenario(mode, camera.direction());
+                Scenario scenario = newScenario(settings.scenario(), camera.direction());
                 FrameStats stats = new FrameStats();
                 long last = System.nanoTime();
 
@@ -50,7 +46,7 @@ public class Main {
 
                     // 1 - La souris fait tourner la caméra
                     double[] delta = window.consumeMouseDelta();
-                    camera.applyMouse(delta[0], delta[1], degreesPerCount);
+                    camera.applyMouse(delta[0], delta[1], settings.degreesPerCount());
 
                     // Le chrono du scénario (Échap libère la souris, donc met en pause)
                     if (window.isCaptured()) {
@@ -62,23 +58,36 @@ public class Main {
                         scenario.shoot(camera.direction());
                     }
 
-                    // 1 = mur, 2 = flick, 3 = tracking, R = rejouer
-                    int key = 0;
-                    if (window.isKeyDown(GLFW_KEY_1)) key = 1;
-                    if (window.isKeyDown(GLFW_KEY_2)) key = 2;
-                    if (window.isKeyDown(GLFW_KEY_3)) key = 3;
-                    if (key != 0) {
-                        mode = key;
-                    }
-                    if (key != 0 || window.isKeyDown(GLFW_KEY_R)) {
-                        scenario = newScenario(mode, camera.direction());
+                    // Pendant une saisie, on attend : le 1 de "1600" n'est pas la touche 1
+                    if (!menu.isEditing()) {
+                        // 1 = mur, 2 = flick, 3 = tracking, R = rejouer
+                        if (window.isKeyDown(GLFW_KEY_1)) menu.choose(ScenarioType.WALL);
+                        if (window.isKeyDown(GLFW_KEY_2)) menu.choose(ScenarioType.FLICK);
+                        if (window.isKeyDown(GLFW_KEY_3)) menu.choose(ScenarioType.TRACKING);
+
+                        // Un réglage a changé : on l'enregistre et on recommence une partie avec
+                        boolean changed = !menu.value().equals(settings);
+                        if (changed) {
+                            settings = menu.value();
+                            settings.save(Settings.FILE);
+                            renderer.setFov(settings.fov());
+                        }
+                        if (changed || window.isKeyDown(GLFW_KEY_R)) {
+                            scenario = newScenario(settings.scenario(), camera.direction());
+                        }
                     }
 
                     // 3 - La scène 3D, puis l'interface par-dessus
                     renderer.render(camera.direction(), scenario.targets());
-                    hud.render(window.isCaptured(), scenario, camera.getYaw(), camera.getPitch(), cm360, stats);
+                    hud.render(window.isCaptured(), scenario, camera.getYaw(), camera.getPitch(),
+                            settings.cmPer360(), stats, menu);
 
                     window.swapAndPoll();
+                }
+
+                // Fenêtre fermée au milieu d'une saisie : on garde quand même la valeur
+                if (!menu.value().equals(settings)) {
+                    menu.value().save(Settings.FILE);
                 }
             }
         } finally {
@@ -86,12 +95,12 @@ public class Main {
         }
     }
 
-    private static Scenario newScenario(int mode, Vec3 aim) {
+    private static Scenario newScenario(ScenarioType type, Vec3 aim) {
         int seed = (int) System.nanoTime();
-        return switch (mode) {
-            case 1 -> new WallScenario(seed);
-            case 2 -> new FlickScenario(seed, aim);
-            default -> new TrackingScenario(seed);
+        return switch (type) {
+            case WALL -> new WallScenario(seed);
+            case FLICK -> new FlickScenario(seed, aim);
+            case TRACKING -> new TrackingScenario(seed);
         };
     }
 }

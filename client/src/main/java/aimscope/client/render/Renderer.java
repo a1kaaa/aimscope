@@ -12,7 +12,6 @@ public class Renderer implements AutoCloseable {
 
     private static final float ROOM_HALF_SIZE = 30f; // pièce de 60 m de côté, plus grande que la distance des cibles
     private static final float GRID_SIZE = 5f; // côté d'un carreau de la grille, en mètres
-    private static final float FOV_Y_DEG = (float) Angles.verticalFov(106.26, 16.0 / 9); // CS2 en 16:9
     private static final float NEAR = 0.1f;
     private static final float FAR = 1000f;
 
@@ -24,9 +23,11 @@ public class Renderer implements AutoCloseable {
     private final Matrix4f view = new Matrix4f();
     private final Matrix4f model = new Matrix4f();
 
+    private double fovY;
     private float aspect;
 
-    public Renderer(int framebufferWidth, int framebufferHeight) {
+    public Renderer(int framebufferWidth, int framebufferHeight, double horizontalFov) {
+        fovY = Angles.verticalFov(horizontalFov, 16.0 / 9);
         shader = new Shader("/shaders/basic.vert", "/shaders/basic.frag");
         room = Mesh.room(ROOM_HALF_SIZE);
         sphere = Mesh.sphere(32, 16);
@@ -43,7 +44,16 @@ public class Renderer implements AutoCloseable {
 
         glViewport(0, 0, width, height);
         aspect = (float) width / height;
-        projection.setPerspective((float) Math.toRadians(FOV_Y_DEG), aspect, NEAR, FAR);
+        updateProjection();
+    }
+
+    public void setFov(double horizontalFov) {
+        fovY = Angles.verticalFov(horizontalFov, 16.0 / 9);
+        updateProjection();
+    }
+
+    private void updateProjection() {
+        projection.setPerspective((float) Math.toRadians(fovY), aspect, NEAR, FAR);
     }
 
     // Dessine la scène vue depuis l'origine, dans la direction donnée (target = null : pas de cible)

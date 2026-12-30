@@ -106,3 +106,10 @@
 >- Objectif : avoir un tracking jouable, de préférence assez régulier (faire de l'evasive serait un bonus, mais pas pour tout de suite je pense)
 >
 >J'ai réussi à faire un tracking très fluide, merci les maths sur papier d'hier :')
+
+> ### 2026/12/30 - 20:00-23:00
+> - Tâche : Finir le menu commencé hier
+> - Objectif : finir le jeu pour commencer le C
+>
+> J'ai pu faire un menu assez clair même si moche, il contient tout ce dont j'ai besoin.
+> Je peux donc attaquer le C, je ne pense rien rajouter au jeu actuellement (à part peut-être un écran titre ?). J'ai aussi fait une persistance des settings.

@@ -5,6 +5,7 @@ plugins {
 val lwjglVersion = "3.4.3"
 val jomlVersion = "1.10.9"
 val imguiVersion = "1.92.7.1"
+val jacksonVersion = "3.3.1"
 val lwjglNatives = "natives-windows"
 
 dependencies {
@@ -23,6 +24,9 @@ dependencies {
     implementation("io.github.spair:imgui-java-binding:$imguiVersion")
     implementation("io.github.spair:imgui-java-lwjgl3:$imguiVersion")
     implementation("io.github.spair:imgui-java-natives-windows:$imguiVersion")
+
+    // Réglages en JSON
+    implementation("tools.jackson.core:jackson-databind:$jacksonVersion")
 }
 
 application {

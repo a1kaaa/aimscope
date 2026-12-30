@@ -6,6 +6,7 @@ import static org.lwjgl.system.MemoryUtil.NULL;
 
 import java.util.concurrent.locks.LockSupport;
 import java.util.function.BiConsumer;
+import java.util.function.BooleanSupplier;
 import org.lwjgl.glfw.GLFWErrorCallback;
 import org.lwjgl.opengl.GL;
 import org.lwjgl.opengl.GLUtil;
@@ -26,6 +27,7 @@ public class Window {
     private double lastX, lastY;
     private double accumDx, accumDy; // mouvement en counts depuis la dernière image
     private int shots; // clics de tir depuis la dernière image
+    private BooleanSupplier clickIgnored = () -> false; // vrai quand le clic est pour le menu
 
     public void init() {
         GLFWErrorCallback.createPrint(System.err).set(); // Trace d'erreur
@@ -63,7 +65,7 @@ public class Window {
             if (button == GLFW_MOUSE_BUTTON_LEFT && action == GLFW_PRESS) {
                 if (captured) {
                     shots++;
-                } else {
+                } else if (!clickIgnored.getAsBoolean()) {
                     capture();
                 }
             }
@@ -122,6 +124,11 @@ public class Window {
         int n = shots;
         shots = 0;
         return n;
+    }
+
+    // Un clic ne capture pas la souris tant que cette condition est vraie
+    public void ignoreClicksWhen(BooleanSupplier condition) {
+        clickIgnored = condition;
     }
 
     public boolean isCaptured() {

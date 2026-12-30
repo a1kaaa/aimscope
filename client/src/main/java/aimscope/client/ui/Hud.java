@@ -35,7 +35,8 @@ public class Hud implements AutoCloseable {
         gl3.init("#version 330");
     }
 
-    public void render(boolean playing, Scenario scenario, double yaw, double pitch, double cm360, FrameStats stats) {
+    public void render(boolean playing, Scenario scenario, double yaw, double pitch, double cm360, FrameStats stats,
+                       SettingsWindow menu) {
         ImGuiIO io = ImGui.getIO();
         if (playing) {
             io.addConfigFlags(ImGuiConfigFlags.NoMouse); // en jeu, la souris est à la caméra
@@ -49,6 +50,10 @@ public class Hud implements AutoCloseable {
 
         drawScore(scenario, yaw, pitch, cm360);
         drawPerformance(io, stats);
+        if (!playing) {
+            menu.draw();
+        }
+
         if (scenario.isFinished()) {
             drawResults(io, scenario);
         } else if (playing) {
@@ -59,6 +64,10 @@ public class Hud implements AutoCloseable {
 
         ImGui.render();
         gl3.renderDrawData(ImGui.getDrawData());
+    }
+
+    public boolean wantsMouse() {
+        return ImGui.getIO().getWantCaptureMouse();
     }
 
     private void drawScore(Scenario scenario, double yaw, double pitch, double cm360) {
