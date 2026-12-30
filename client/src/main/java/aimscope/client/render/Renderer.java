@@ -4,6 +4,7 @@ import static org.lwjgl.opengl.GL11.*;
 
 import aimscope.client.core.Target;
 import aimscope.client.core.Vec3;
+import aimscope.client.core.Angles;
 import java.util.List;
 import org.joml.Matrix4f;
 
@@ -11,7 +12,7 @@ public class Renderer implements AutoCloseable {
 
     private static final float ROOM_HALF_SIZE = 30f; // pièce de 60 m de côté, plus grande que la distance des cibles
     private static final float GRID_SIZE = 5f; // côté d'un carreau de la grille, en mètres
-    private static final float FOV_Y_DEG = 73.74f; // 106,26° horizontaux de CS2 en 16:9
+    private static final float FOV_Y_DEG = (float) Angles.verticalFov(106.26, 16.0 / 9); // CS2 en 16:9
     private static final float NEAR = 0.1f;
     private static final float FAR = 1000f;
 

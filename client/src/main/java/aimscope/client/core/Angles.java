@@ -33,4 +33,9 @@ public final class Angles {
 
         return forward.times(Math.cos(d)).plus(side.times(Math.sin(d)));
     }
+
+    public static double verticalFov(double horizontalDeg, double aspect) {
+        double halfWidth = Math.tan(Math.toRadians(horizontalDeg) / 2);
+        return Math.toDegrees(2 * Math.atan(halfWidth / aspect));
+    }
 }

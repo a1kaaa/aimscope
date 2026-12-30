@@ -5,6 +5,7 @@ import static org.lwjgl.glfw.GLFW.GLFW_KEY_R;
 import aimscope.client.core.Camera;
 import aimscope.client.core.Game;
 import aimscope.client.core.Sensitivity;
+import aimscope.client.core.FrameStats;
 import aimscope.client.render.Renderer;
 import aimscope.client.render.Window;
 import aimscope.client.scenario.Scenario;
@@ -37,13 +38,15 @@ public class Main {
 
                 int mode = 3; // 1 = mur, 2 = flick, 3 = tracking
                 Scenario scenario = newScenario(mode, camera.direction());
-
+                FrameStats stats = new FrameStats();
                 long last = System.nanoTime();
+
 
                 while (!window.shouldClose()) {
                     long now = System.nanoTime();
                     double dt = (now - last) / 1e9; // durée de l'image, en secondes
                     last = now;
+                    stats.frame(dt);
 
                     // 1 - La souris fait tourner la caméra
                     double[] delta = window.consumeMouseDelta();
@@ -73,7 +76,7 @@ public class Main {
 
                     // 3 - La scène 3D, puis l'interface par-dessus
                     renderer.render(camera.direction(), scenario.targets());
-                    hud.render(window.isCaptured(), scenario, camera.getYaw(), camera.getPitch(), cm360);
+                    hud.render(window.isCaptured(), scenario, camera.getYaw(), camera.getPitch(), cm360, stats);
 
                     window.swapAndPoll();
                 }

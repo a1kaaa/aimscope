@@ -76,4 +76,11 @@ class TestAngles {
             assertEquals(25, Angles.angularDistance(aim, t), 1e-6);
         }
     }
+
+    @Test
+    void champDeVisionVertical() {
+        assertEquals(73.74, Angles.verticalFov(106.26, 16.0 / 9), 0.01); // CS2
+        assertEquals(70.53, Angles.verticalFov(103, 16.0 / 9), 0.01); // Valorant
+        assertEquals(90, Angles.verticalFov(90, 1), EPS); // écran carré : pareil dans les deux sens
+    }
 }

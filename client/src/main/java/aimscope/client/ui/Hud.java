@@ -1,6 +1,7 @@
 package aimscope.client.ui;
 
 import aimscope.client.scenario.Scenario;
+import aimscope.client.core.FrameStats;
 import imgui.ImColor;
 import imgui.ImDrawList;
 import imgui.ImGui;
@@ -34,7 +35,7 @@ public class Hud implements AutoCloseable {
         gl3.init("#version 330");
     }
 
-    public void render(boolean playing, Scenario scenario, double yaw, double pitch, double cm360) {
+    public void render(boolean playing, Scenario scenario, double yaw, double pitch, double cm360, FrameStats stats) {
         ImGuiIO io = ImGui.getIO();
         if (playing) {
             io.addConfigFlags(ImGuiConfigFlags.NoMouse); // en jeu, la souris est à la caméra
@@ -47,6 +48,7 @@ public class Hud implements AutoCloseable {
         ImGui.newFrame();
 
         drawScore(scenario, yaw, pitch, cm360);
+        drawPerformance(io, stats);
         if (scenario.isFinished()) {
             drawResults(io, scenario);
         } else if (playing) {
@@ -69,6 +71,14 @@ public class Hud implements AutoCloseable {
         ImGui.separator();
         ImGui.text(String.format(Locale.ROOT, "yaw %.2f°  pitch %.2f°", yaw, pitch));
         ImGui.text(String.format(Locale.ROOT, "%.2f cm/360", cm360));
+        ImGui.end();
+    }
+
+    private void drawPerformance(ImGuiIO io, FrameStats stats) {
+        ImGui.setNextWindowPos(io.getDisplaySizeX() - 10, 10, 0, 1f, 0f);
+        ImGui.begin("Performances", PANEL_FLAGS);
+        ImGui.text(String.format(Locale.ROOT, "%.0f FPS", stats.fps()));
+        ImGui.text(String.format(Locale.ROOT, "pire image : %.1f ms", stats.worstMs()));
         ImGui.end();
     }
 
