@@ -4,6 +4,7 @@ import static org.lwjgl.glfw.Callbacks.glfwFreeCallbacks;
 import static org.lwjgl.glfw.GLFW.*;
 import static org.lwjgl.system.MemoryUtil.NULL;
 
+import java.util.concurrent.locks.LockSupport;
 import java.util.function.BiConsumer;
 import org.lwjgl.glfw.GLFWErrorCallback;
 import org.lwjgl.opengl.GL;
@@ -11,8 +12,13 @@ import org.lwjgl.opengl.GLUtil;
 import org.lwjgl.system.Callback;
 
 public class Window {
+    private static final int MAX_FPS = 240;
+    private static final long FRAME_NANOS = 1_000_000_000L / MAX_FPS;
+    private static final long SPIN_NANOS = 2_000_000; // la fin de l'attente, trop courte pour dormir
+
     private long handle;
     private Callback debugProc;
+    private long nextFrame = System.nanoTime(); // quand la prochaine image peut commencer
 
     // Capture de la souris
     private boolean captured;
@@ -41,7 +47,7 @@ public class Window {
         glfwMakeContextCurrent(handle);
         GL.createCapabilities();
         debugProc = GLUtil.setupDebugMessageCallback();
-        glfwSwapInterval(1);
+        glfwSwapInterval(0); // pas de vsync : elle suivrait l'écran, c'est MAX_FPS qui limite
 
         installInputCallbacks(); // avant ImGui, qui s'enchaîne à ces callbacks
     }
@@ -137,7 +143,22 @@ public class Window {
 
     public void swapAndPoll() {
         glfwSwapBuffers(handle);
+        waitForNextFrame(); // avant de lire la souris, pour que l'image parte d'une visée récente
         glfwPollEvents();
+    }
+
+    // Dort tant qu'il reste du temps, puis tourne en boucle pour s'arrêter au bon moment
+    private void waitForNextFrame() {
+        long left = nextFrame - System.nanoTime();
+        while (left > 0) {
+            if (left > SPIN_NANOS) {
+                LockSupport.parkNanos(left - SPIN_NANOS);
+            } else {
+                Thread.onSpinWait();
+            }
+            left = nextFrame - System.nanoTime();
+        }
+        nextFrame = Math.max(nextFrame + FRAME_NANOS, System.nanoTime()); // en retard : on repart de maintenant
     }
 
     public void destroy() {
