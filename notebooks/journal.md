@@ -98,4 +98,11 @@
 > - Objectif : avoir un flick jouable, avec un plan de cibles équilibré
 >
 > J'ai un flick jouable, un plan de cibles équilibré, un Vec3 qui est complet.
-> Je commence le tracking et je continue sur papier jusqu'à 00h30-1h ? 
+> Je commence le tracking et je continue sur papier jusqu'à 00h30-1h ?
+
+> ### 2026/12/29 - 19:15-00:00
+> 
+>- Tâche : le scénario tracking.
+>- Objectif : avoir un tracking jouable, de préférence assez régulier (faire de l'evasive serait un bonus, mais pas pour tout de suite je pense)
+>
+>J'ai réussi à faire un tracking très fluide, merci les maths sur papier d'hier :')
