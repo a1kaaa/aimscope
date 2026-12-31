@@ -114,3 +114,9 @@
 >
 > J'ai pu faire un menu assez clair même si moche, il contient tout ce dont j'ai besoin.
 > Je peux donc attaquer le C, je ne pense rien rajouter au jeu actuellement (à part peut-être un écran titre ?). J'ai aussi fait une persistance des settings.
+
+> ### 2026/12/31 - 19:00-23:45
+> - Tâche : Commencer le C / tampon circulaire
+> - Objectif : un thread écrit, un autre lit, sans verrou et sans perdre un seul échantillon
+>
+> J'ai bien un tampon circulaire 
