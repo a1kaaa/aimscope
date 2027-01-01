@@ -14,6 +14,14 @@ add_compile_options(-Wall -Wextra -Werror)
 add_library(ring STATIC src/ring.c)
 target_include_directories(ring PUBLIC include src)
 
+# La capture de la souris : aimcap.dll
+if(WIN32)
+    add_library(aimcap SHARED src/aimcap_win.c)
+    target_link_libraries(aimcap PRIVATE ring user32)
+    target_compile_definitions(aimcap PRIVATE "AIMCAP_API=__declspec(dllexport)")
+    set_target_properties(aimcap PROPERTIES PREFIX "") # aimcap.dll
+endif()
+
 # Les tests
 enable_testing()
 find_package(Threads REQUIRED)
