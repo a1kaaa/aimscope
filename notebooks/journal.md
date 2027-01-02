@@ -120,3 +120,16 @@
 > - Objectif : un thread écrit, un autre lit, sans verrou et sans perdre un seul échantillon
 >
 > J'ai bien un tampon circulaire 
+
+> ### 2027/01/01 - 15:00-21:00 
+> - Tâche : la capture de la souris en C (`aimcap`) + l'outil de mesure (`aimcap-probe`)
+> - Objectif : recevoir tous les mouvements de ma souris à 1 000 Hz, sans en perdre un seul
+>
+> Première session : j'ai ma DLL `aimcap.dll`. Elle capture la souris dans son propre thread et range chaque mouvement, avec son heure, dans le tampon circulaire d'hier.
+>
+> Deuxième session : j'ai fait `aimcap-probe`, un petit outil qui mesure la souris sans lancer le jeu. Résultat sur 10 s :
+> - intervalle médian : 1,000 ms, donc bien 1 000 Hz
+> - 0 perte
+
+> ### 202701/02 - 00:05-01:30 & 12:30-17:16
+> Continuation, Pont FFM, peut-être évéments et formats de session
