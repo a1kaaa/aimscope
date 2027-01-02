@@ -20,6 +20,11 @@ if(WIN32)
     target_link_libraries(aimcap PRIVATE ring user32)
     target_compile_definitions(aimcap PRIVATE "AIMCAP_API=__declspec(dllexport)")
     set_target_properties(aimcap PROPERTIES PREFIX "") # aimcap.dll
+    
+    # L'outil qui mesure la souris, sans le jeu
+    add_executable(aimcap-probe tools/probe.c)
+    target_include_directories(aimcap-probe PRIVATE include)
+    target_link_libraries(aimcap-probe PRIVATE aimcap user32)
 endif()
 
 # Les tests
