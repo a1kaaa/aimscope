@@ -35,8 +35,7 @@ public class Hud implements AutoCloseable {
         gl3.init("#version 330");
     }
 
-    public void render(boolean playing, Scenario scenario, double yaw, double pitch, double cm360, FrameStats stats,
-                       SettingsWindow menu) {
+    public void render(boolean playing, Scenario scenario, double yaw, double pitch, double cm360, FrameStats stats, String mouseInfo, SettingsWindow menu) {
         ImGuiIO io = ImGui.getIO();
         if (playing) {
             io.addConfigFlags(ImGuiConfigFlags.NoMouse); // en jeu, la souris est à la caméra
@@ -49,7 +48,7 @@ public class Hud implements AutoCloseable {
         ImGui.newFrame();
 
         drawScore(scenario, yaw, pitch, cm360);
-        drawPerformance(io, stats);
+        drawPerformance(io, stats, mouseInfo);
         if (!playing) {
             menu.draw();
         }
@@ -83,11 +82,12 @@ public class Hud implements AutoCloseable {
         ImGui.end();
     }
 
-    private void drawPerformance(ImGuiIO io, FrameStats stats) {
+    private void drawPerformance(ImGuiIO io, FrameStats stats, String mouseInfo) {
         ImGui.setNextWindowPos(io.getDisplaySizeX() - 10, 10, 0, 1f, 0f);
         ImGui.begin("Performances", PANEL_FLAGS);
         ImGui.text(String.format(Locale.ROOT, "%.0f FPS", stats.fps()));
         ImGui.text(String.format(Locale.ROOT, "pire image : %.1f ms", stats.worstMs()));
+        ImGui.text(mouseInfo);
         ImGui.end();
     }
 

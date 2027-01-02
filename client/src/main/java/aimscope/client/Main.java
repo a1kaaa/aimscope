@@ -2,6 +2,8 @@ package aimscope.client;
 
 import static org.lwjgl.glfw.GLFW.GLFW_KEY_R;
 
+import aimscope.client.capture.MouseRecorder;
+import aimscope.client.capture.MouseSource;
 import aimscope.client.core.Camera;
 import aimscope.client.core.FrameStats;
 import aimscope.client.render.Renderer;
@@ -26,7 +28,8 @@ public class Main {
         window.init();
         try {
             int[] size = window.framebufferSize();
-            try (Renderer renderer = new Renderer(size[0], size[1], settings.fov());
+            try (MouseSource mouse = MouseSource.open(window.handle()); // avant ImGui, comme les callbacks de Window
+                 Renderer renderer = new Renderer(size[0], size[1], settings.fov());
                  Hud hud = new Hud(window.handle())) {
                 window.onResize(renderer::resize);
                 window.ignoreClicksWhen(hud::wantsMouse);
@@ -34,9 +37,11 @@ public class Main {
 
                 Camera camera = new Camera();
                 Scenario scenario = newScenario(settings.scenario(), camera.direction());
+                MouseRecorder recorder = new MouseRecorder();
+                recorder.start(mouse.now());
                 FrameStats stats = new FrameStats();
+                boolean wasPlaying = false; // la souris était déjà capturée à l'image précédente
                 long last = System.nanoTime();
-
 
                 while (!window.shouldClose()) {
                     long now = System.nanoTime();
@@ -44,18 +49,25 @@ public class Main {
                     last = now;
                     stats.frame(dt);
 
-                    // 1 - La souris fait tourner la caméra
-                    double[] delta = window.consumeMouseDelta();
-                    camera.applyMouse(delta[0], delta[1], settings.degreesPerCount());
-
-                    // Le chrono du scénario (Échap libère la souris, donc met en pause)
-                    if (window.isCaptured()) {
-                        scenario.update(dt, camera.direction());
+                    // 1 - La souris, échantillon par échantillon : un tir part avec la visée de son instant
+                    int count = mouse.read(); // même en pause, pour vider le tampon
+                    boolean playing = window.isCaptured();
+                    if (playing && wasPlaying) { // sinon le clic qui capture la souris serait un tir
+                        for (int i = 0; i < count; i++) {
+                            camera.applyMouse(mouse.dx(i), mouse.dy(i), settings.degreesPerCount());
+                            if (!scenario.isFinished()) {
+                                recorder.add(mouse.time(i), mouse.dx(i), mouse.dy(i), camera.getYaw(), camera.getPitch());
+                            }
+                            if (mouse.isShot(i)) {
+                                scenario.shoot(camera.direction());
+                            }
+                        }
                     }
+                    wasPlaying = playing;
 
-                    // 2 - Les tirs (sans cible à l'écran, un clic ne compte pas)
-                    for (int shots = window.consumeShots(); shots > 0; shots--) {
-                        scenario.shoot(camera.direction());
+                    // 2 - Le chrono du scénario (Échap libère la souris, donc met en pause)
+                    if (playing) {
+                        scenario.update(dt, camera.direction());
                     }
 
                     // Pendant une saisie, on attend : le 1 de "1600" n'est pas la touche 1
@@ -74,13 +86,15 @@ public class Main {
                         }
                         if (changed || window.isKeyDown(GLFW_KEY_R)) {
                             scenario = newScenario(settings.scenario(), camera.direction());
+                            recorder.start(mouse.now());
                         }
                     }
 
                     // 3 - La scène 3D, puis l'interface par-dessus
                     renderer.render(camera.direction(), scenario.targets());
+                    String mouseInfo = mouse.name() + " : " + recorder.size() + " mesures, " + mouse.dropped() + " perdues";
                     hud.render(window.isCaptured(), scenario, camera.getYaw(), camera.getPitch(),
-                            settings.cmPer360(), stats, menu);
+                            settings.cmPer360(), stats, mouseInfo, menu);
 
                     window.swapAndPoll();
                 }

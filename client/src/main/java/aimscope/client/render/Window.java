@@ -23,10 +23,6 @@ public class Window {
 
     // Capture de la souris
     private boolean captured;
-    private boolean firstEvent;
-    private double lastX, lastY;
-    private double accumDx, accumDy; // mouvement en counts depuis la dernière image
-    private int shots; // clics de tir depuis la dernière image
     private BooleanSupplier clickIgnored = () -> false; // vrai quand le clic est pour le menu
 
     public void init() {
@@ -55,75 +51,34 @@ public class Window {
     }
 
     private void installInputCallbacks() {
-        // Counts bruts de la souris, sans l'accélération de Windows (comme CS2)
-        if (glfwRawMouseMotionSupported()) {
-            glfwSetInputMode(handle, GLFW_RAW_MOUSE_MOTION, GLFW_TRUE);
-        }
-
-        // Clic gauche : le premier capture la souris, les suivants tirent
         glfwSetMouseButtonCallback(handle, (win, button, action, mods) -> {
-            if (button == GLFW_MOUSE_BUTTON_LEFT && action == GLFW_PRESS) {
-                if (captured) {
-                    shots++;
-                } else if (!clickIgnored.getAsBoolean()) {
-                    capture();
-                }
+            if (button == GLFW_MOUSE_BUTTON_LEFT && action == GLFW_PRESS
+                    && !captured && !clickIgnored.getAsBoolean()) {
+                capture();
             }
         });
 
-        // Échap libère la souris
         glfwSetKeyCallback(handle, (win, key, scancode, action, mods) -> {
             if (key == GLFW_KEY_ESCAPE && action == GLFW_PRESS) {
                 release();
             }
         });
 
-        // Chaque mouvement est ajouté au total de l'image en cours
-        glfwSetCursorPosCallback(handle, (win, x, y) -> {
-            if (!captured) {
-                return;
+        glfwSetWindowFocusCallback(handle, (win, focused) -> {
+            if (!focused) {
+                release();
             }
-
-            if (firstEvent) { // le saut de la capture n'est pas un vrai mouvement
-                lastX = x;
-                lastY = y;
-                firstEvent = false;
-                return;
-            }
-            accumDx += x - lastX;
-            accumDy += y - lastY;
-            lastX = x;
-            lastY = y;
         });
     }
 
     private void capture() {
         glfwSetInputMode(handle, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
         captured = true;
-        firstEvent = true;
     }
 
     private void release() {
         glfwSetInputMode(handle, GLFW_CURSOR, GLFW_CURSOR_NORMAL);
         captured = false;
-        accumDx = 0;
-        accumDy = 0;
-        shots = 0;
-    }
-
-    // Le mouvement en counts depuis le dernier appel, puis remise à zéro
-    public double[] consumeMouseDelta() {
-        double[] delta = {accumDx, accumDy};
-        accumDx = 0;
-        accumDy = 0;
-        return delta;
-    }
-
-    // Le nombre de tirs depuis le dernier appel, puis remise à zéro
-    public int consumeShots() {
-        int n = shots;
-        shots = 0;
-        return n;
     }
 
     // Un clic ne capture pas la souris tant que cette condition est vraie

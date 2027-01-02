@@ -33,3 +33,14 @@ application {
     mainClass = "aimscope.client.Main"
     applicationDefaultJvmArgs = listOf("--enable-native-access=ALL-UNNAMED")
 }
+
+val copyNatives by tasks.registering(Copy::class) {
+    from(rootProject.file("native/build/aimcap.dll"))
+    into(layout.buildDirectory.dir("natives"))
+}
+
+// Et dit au jeu où la trouver
+tasks.withType<JavaExec>().configureEach {
+    dependsOn(copyNatives)
+    systemProperty("aimscope.native.dir", layout.buildDirectory.dir("natives").get().asFile.path)
+}
